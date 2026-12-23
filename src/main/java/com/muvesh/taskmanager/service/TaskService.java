@@ -1,12 +1,13 @@
 package com.muvesh.taskmanager.service;
 
-
+import com.muvesh.taskmanager.entity.User;
 import com.muvesh.taskmanager.dto.CreateTaskDto;
 import com.muvesh.taskmanager.dto.TaskDto;
 import com.muvesh.taskmanager.dto.UpdateTaskDto;
 import com.muvesh.taskmanager.entity.Task;
 import com.muvesh.taskmanager.exception.ResourceNotFoundException;
 import com.muvesh.taskmanager.repository.TaskRepository;
+import com.muvesh.taskmanager.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 
@@ -21,14 +22,25 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
 
-    public TaskService(TaskRepository taskRepository){
+    private final UserRepository userRepository;
 
+    public TaskService(TaskRepository taskRepository, UserRepository userRepository){
         this.taskRepository = taskRepository;
+        this.userRepository = userRepository;
     }
 
     public TaskDto createTask(CreateTaskDto createTaskDto) {
 
             Task task = new Task();
+
+            User user = userRepository.findById(createTaskDto.getUserId())
+                            .orElseThrow(() ->
+                                    new ResourceNotFoundException(
+                                            "User not found with id: " + createTaskDto.getUserId()
+                                    )
+                            );
+
+            task.setUser(user);
 
             task.setTitle(createTaskDto.getTitle());
             task.setDescription(createTaskDto.getDescription());
@@ -42,6 +54,7 @@ public class TaskService {
             taskDto.setTitle(savedTask.getTitle());
             taskDto.setDescription(savedTask.getDescription());
             taskDto.setStatus(savedTask.getStatus());
+            taskDto.setUserId(savedTask.getUser().getId());
 
             return taskDto;
 
@@ -56,6 +69,9 @@ public class TaskService {
                     taskDto.setId(task.getId());
                     taskDto.setTitle(task.getTitle());
                     taskDto.setStatus(task.getStatus());
+                    taskDto.setUserId(
+                            task.getUser() != null ? task.getUser().getId() : null
+                    );
 
                     return taskDto;
                 });
@@ -75,6 +91,9 @@ public class TaskService {
         taskDto.setStatus(task.getStatus());
         taskDto.setTitle(task.getTitle());
         taskDto.setDescription(task.getDescription());
+        taskDto.setUserId(
+                task.getUser() != null ? task.getUser().getId() : null
+        );
 
         return taskDto;
     }
@@ -100,6 +119,10 @@ public class TaskService {
                     taskDto.setTitle(savedTask.getTitle());
                     taskDto.setDescription(savedTask.getDescription());
                     taskDto.setStatus(savedTask.getStatus());
+
+                    taskDto.setUserId(
+                            savedTask.getUser() != null ? savedTask.getUser().getId() : null
+                    );
 
                     return taskDto;
                 });
@@ -130,6 +153,10 @@ public class TaskService {
                     taskDto.setDescription(savedtask.getDescription());
                     taskDto.setTitle(savedtask.getTitle());
                     taskDto.setStatus(savedtask.getStatus());
+
+                    taskDto.setUserId(
+                            savedtask.getUser() != null ? savedtask.getUser().getId() : null
+                    );
 
                     return  taskDto;
                 });
