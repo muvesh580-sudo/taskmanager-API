@@ -10,10 +10,7 @@ import com.muvesh.taskmanager.repository.TaskRepository;
 import com.muvesh.taskmanager.repository.UserRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
-
 import org.springframework.data.domain.Pageable;
-import java.util.stream.Collectors;
-
 import java.util.List;
 import java.util.Optional;
 
@@ -163,5 +160,29 @@ public class TaskService {
 
     }
 
+    public List<TaskDto> getTaskByUserId(Long userId) {
 
+        userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "User not found with id: " + userId
+                        ));
+
+        return taskRepository.findByUser_Id(userId)
+                .stream()
+                .map(task -> {
+                    TaskDto taskDto = new TaskDto();
+
+                    taskDto.setId(task.getId());
+                    taskDto.setTitle(task.getTitle());
+                    taskDto.setDescription(task.getDescription());
+                    taskDto.setStatus(task.getStatus());
+
+                    taskDto.setUserId(
+                            task.getUser() != null ? task.getUser().getId() : null
+                    );
+                    return taskDto;
+                })
+                .toList();
+    }
 }
