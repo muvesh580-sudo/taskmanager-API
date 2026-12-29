@@ -1,7 +1,9 @@
 package com.muvesh.taskmanager.controller;
 
 
+import com.muvesh.taskmanager.dto.CreateUserDto;
 import com.muvesh.taskmanager.dto.TaskDto;
+import com.muvesh.taskmanager.dto.UserDto;
 import com.muvesh.taskmanager.entity.User;
 import com.muvesh.taskmanager.service.UserService;
 import org.springframework.http.ResponseEntity;
@@ -23,12 +25,12 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody User user) {
-        return ResponseEntity.ok(userService.createUser(user));
+    public ResponseEntity<UserDto> createUser(@RequestBody CreateUserDto createUserDto) {
+        return ResponseEntity.ok(userService.createUser(createUserDto));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUserById(@PathVariable Long id) {
+    public ResponseEntity<UserDto> getUserById(@PathVariable Long id) {
         return userService.getUserById(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
