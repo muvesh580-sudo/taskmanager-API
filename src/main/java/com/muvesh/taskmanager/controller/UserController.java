@@ -2,6 +2,7 @@ package com.muvesh.taskmanager.controller;
 
 
 import com.muvesh.taskmanager.dto.CreateUserDto;
+import com.muvesh.taskmanager.dto.LoginRequestDto;
 import com.muvesh.taskmanager.dto.TaskDto;
 import com.muvesh.taskmanager.dto.UserDto;
 import com.muvesh.taskmanager.entity.User;
@@ -39,5 +40,12 @@ public class UserController {
     @GetMapping("/{id}/tasks")
     public ResponseEntity<List<TaskDto>> getTaskByUserId(@PathVariable Long id) {
         return ResponseEntity.ok(taskService.getTaskByUserId(id));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<UserDto> login(
+            @RequestBody LoginRequestDto loginRequestDto) {
+        UserDto userDto = userService.login(loginRequestDto);
+        return ResponseEntity.ok(userDto);
     }
 }

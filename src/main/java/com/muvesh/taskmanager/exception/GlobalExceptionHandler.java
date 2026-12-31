@@ -7,7 +7,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.muvesh.taskmanager.dto.ErrorResponse;
-import com.muvesh.taskmanager.exception.ResourceNotFoundException;
 
 
 import java.util.List;
@@ -47,5 +46,18 @@ public class GlobalExceptionHandler {
                 java.time.LocalDateTime.now().toString());
 
         return ResponseEntity.status(404).body(errorResponse);
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentialsException(
+            InvalidCredentialsException ex) {
+
+        ErrorResponse errorResponse = new ErrorResponse(
+                401,
+                ex.getMessage(),
+                java.time.LocalDateTime.now().toString()
+        );
+
+        return ResponseEntity.status(401).body(errorResponse);
     }
 }

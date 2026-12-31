@@ -1,8 +1,11 @@
 package com.muvesh.taskmanager.service;
 
 import com.muvesh.taskmanager.dto.CreateUserDto;
+import com.muvesh.taskmanager.dto.LoginRequestDto;
 import com.muvesh.taskmanager.dto.UserDto;
 import com.muvesh.taskmanager.entity.User;
+import com.muvesh.taskmanager.exception.InvalidCredentialsException;
+import com.muvesh.taskmanager.exception.ResourceNotFoundException;
 import com.muvesh.taskmanager.repository.UserRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -53,5 +56,24 @@ public class UserService {
             return userDto;
         });
 
+    }
+
+    public UserDto login(LoginRequestDto loginRequestDto) {
+
+        User user = userRepository.findByEmail(loginRequestDto.getEmail())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        if(!passwordEncoder.matches(
+                loginRequestDto.getPassword(),
+                user.getPassword())) {
+
+            throw new InvalidCredentialsException("Invalid email or password");
+        }
+        UserDto userDto = new UserDto();
+
+        userDto.setId(user.getId());
+        userDto.setName(user.getName());
+        userDto.setEmail(user.getEmail());
+
+        return userDto;
     }
 }
